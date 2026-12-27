@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADHIKA STUDIO - Admin</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;background:#090909;
+ color:white;font-family:Arial,sans-serif
+}
+h1,h2{color:#e5bd69}
+.container{
+ max-width:550px;margin:30px auto;
+ background:#171717;padding:25px;
+ border:1px solid #a98745;border-radius:15px
+}
+input,button{
+ width:100%;padding:14px;margin:10px 0;
+ border-radius:8px;border:1px solid #555;
+ font-size:16px
+}
+input{background:#222;color:white}
+button{
+ background:#c6a45c;color:#111;
+ font-weight:bold;border:0
+}
+.note{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>RADHIKA STUDIO</h1>
+<h2>OWNER CONTROL PANEL</h2>
+<p>Welcome, Hariom Chauhan</p>
+
+<form id="loginForm">
+<h2>Owner Login</h2>
+<input id="password" type="password"
+placeholder="Owner Password" required>
+<button type="submit">LOGIN</button>
+</form>
+
+<div id="dashboard" hidden>
+<h2>Photo & Video Upload</h2>
+<input id="media" type="file"
+accept="image/*,video/*" multiple>
+<button id="upload">UPLOAD MEDIA</button>
+<p id="status" class="note"></p>
+<button id="logout">LOGOUT</button>
+</div>
+</div>
+
+<script>
+let token = "";
+
+document.getElementById("loginForm")
+.addEventListener("submit",async function(e){
+ e.preventDefault();
+ const password =
+ document.getElementById("password").value;
+
+ try{
+ const response=await fetch("/api/login",{
+ method:"POST",
+ headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({password})
+ });
+ const data=await response.json();
+
+ if(!response.ok) throw new Error(data.error);
+
+ token=data.token;
+ document.getElementById("loginForm").hidden=true;
+ document.getElementById("dashboard").hidden=false;
+ }catch(err){
+ alert(err.message || "Login failed");
+ }
+});
+
+document.getElementById("upload")
+.addEventListener("click",async function(){
+ const files=document.getElementById("media").files;
+ const status=document.getElementById("status");
+
+ if(!files.length){
+ status.textContent="पहले फोटो या वीडियो चुनें";
+ return;
+ }
+
+ const form=new FormData();
+ for(const file of files) form.append("media",file);
+
+ status.textContent="Uploading...";
+
+ try{
+ const response=await fetch("/api/upload",{
+ method:"POST",
+ headers:{"Authorization":"Bearer "+token},
+ body:form
+ });
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error);
+ status.textContent=data.message;
+ }catch(err){
+ status.textContent=err.message;
+ }
+});
+
+document.getElementById("logout")
+.addEventListener("click",()=>{
+ token="";
+ document.getElementById("dashboard").hidden=true;
+ document.getElementById("loginForm").hidden=false;
+ document.getElementById("password").value="";
+});
+</script>
+</body>
+</html>
+0
+x
+
+
